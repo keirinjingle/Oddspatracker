@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>競輪キャンペーン購入トラッカー｜6/14</title>
+<style>
+  :root{
+    --bg:#FAF8F4;
+    --card:#FFFFFF;
+    --ink:#363A41;
+    --ink-soft:#7C8088;
+    --ink-faint:#A9ADB4;
+    --line:#ECE8E0;
+    --track:#EEEBE4;
+    --A:#C49150;        /* くすみアンバー */
+    --A-soft:#FBF3E6;
+    --B:#5E9C9C;        /* セージグリーン */
+    --B-soft:#EAF3F2;
+    --ok:#6FA987;
+    --note:#B98A4A;
+    --note-bg:#FCF6EA;
+    --shadow:0 1px 2px rgba(60,55,45,.04), 0 6px 20px rgba(60,55,45,.05);
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+    line-height:1.5;
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:20px 16px 56px;}
+
+  header h1{font-size:21px;font-weight:800;margin:0 0 4px;letter-spacing:.01em;}
+  .kicker{font-size:11px;letter-spacing:.16em;color:var(--ink-faint);font-weight:700;}
+  .lede{font-size:13px;color:var(--ink-soft);margin-top:6px;}
+  .lede b{color:var(--ink);}
+
+  .note{
+    margin-top:14px;display:flex;gap:9px;align-items:flex-start;
+    background:var(--note-bg);border:1px solid #F0E6D2;border-radius:12px;
+    padding:11px 13px;font-size:12.5px;color:#7A5E32;
+  }
+  .note .i{flex:0 0 auto;width:18px;height:18px;border-radius:50%;
+    background:var(--note);color:#fff;font-weight:800;font-size:12px;
+    text-align:center;line-height:18px;}
+  .note b{color:#6a4f24;}
+
+  /* course card */
+  .course{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px;margin-top:18px;}
+  .chead{display:flex;align-items:center;gap:9px;margin-bottom:14px;}
+  .tag{width:26px;height:26px;border-radius:8px;color:#fff;font-weight:800;font-size:15px;
+    display:grid;place-items:center;}
+  .cname{font-size:16px;font-weight:800;}
+  .ccount{margin-left:auto;font-size:11px;color:var(--ink-faint);}
+
+  .meter .top{display:flex;align-items:baseline;gap:6px;}
+  .meter .total{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;
+    letter-spacing:-.01em;}
+  .meter .goal{font-size:13px;color:var(--ink-faint);}
+  .bar{height:9px;background:var(--track);border-radius:99px;overflow:hidden;margin:9px 0 7px;}
+  .bar > i{display:block;height:100%;border-radius:99px;width:0;transition:width .35s ease;}
+  .remain{font-size:13px;color:var(--ink-soft);}
+  .remain b{font-variant-numeric:tabular-nums;}
+  .done{font-weight:800;}
+
+  /* venues */
+  .venues{margin-top:14px;display:flex;flex-direction:column;gap:7px;}
+  .venue{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);}
+  .vrow{width:100%;display:flex;align-items:center;gap:9px;padding:12px 13px;
+    background:transparent;border:0;color:inherit;cursor:pointer;text-align:left;font:inherit;}
+  .vrow:active{transform:none;}
+  .vglyph{font-size:12px;color:var(--ink-faint);width:14px;}
+  .vname{font-size:15px;font-weight:700;}
+  .vgrade{font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;
+    background:#F1EEE7;color:var(--ink-soft);}
+  .vtype{font-size:11px;color:var(--ink-faint);}
+  .vtotal{margin-left:auto;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;
+    color:var(--ink-faint);}
+  .vtotal.has{color:var(--ink);}
+  .chev{color:var(--ink-faint);font-size:12px;transition:transform .2s ease;}
+  .venue.open .chev{transform:rotate(90deg);}
+
+  .grid{display:none;padding:4px 13px 14px;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .venue.open .grid{display:grid;}
+  .cell{display:flex;flex-direction:column;gap:3px;}
+  .cell label{font-size:10px;color:var(--ink-faint);font-weight:700;padding-left:2px;}
+  .cell .inwrap{display:flex;align-items:center;background:#FBFAF7;
+    border:1px solid var(--line);border-radius:8px;padding:0 7px;}
+  .cell .inwrap:focus-within{border-color:var(--ink-faint);background:#fff;}
+  .cell .y{font-size:11px;color:var(--ink-faint);}
+  .cell input{width:100%;border:0;background:transparent;font:inherit;font-size:14px;
+    padding:8px 2px;outline:none;color:var(--ink);font-variant-numeric:tabular-nums;min-width:0;}
+  .cell input::placeholder{color:var(--ink-faint);opacity:.6;}
+  .vfoot{padding:0 13px 13px;display:flex;justify-content:space-between;align-items:center;}
+  .vfoot .sum{font-size:12px;color:var(--ink-soft);}
+  .vfoot .sum b{color:var(--ink);font-variant-numeric:tabular-nums;}
+  .vclear{font-size:11px;padding:6px 10px;background:#F7F5F0;border:1px solid var(--line);
+    border-radius:7px;color:var(--ink-soft);cursor:pointer;}
+
+  .apply{display:block;margin-top:14px;padding:12px 0;text-align:center;font-size:14px;
+    font-weight:800;color:#fff;border-radius:10px;text-decoration:none;}
+
+  /* backup bar */
+  .backup{margin-top:20px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:15px;}
+  .backup h2{font-size:13px;margin:0 0 4px;font-weight:800;}
+  .backup p{font-size:11.5px;color:var(--ink-soft);margin:0 0 11px;line-height:1.55;}
+  .bbtns{display:flex;gap:8px;}
+  .btn{flex:1;padding:11px 0;text-align:center;font-size:13px;font-weight:700;
+    border-radius:9px;cursor:pointer;border:1px solid var(--line);background:#FBFAF7;color:var(--ink);}
+  .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .status{margin-top:10px;font-size:11px;color:var(--ink-faint);text-align:center;}
+  .status.warn{color:var(--note);}
+
+  footer{margin-top:18px;text-align:center;font-size:11.5px;color:var(--ink-faint);line-height:1.7;}
+  .reset{margin-top:12px;font-size:12px;padding:8px 16px;background:transparent;
+    border:1px solid var(--line);border-radius:8px;color:var(--ink-faint);cursor:pointer;}
+
+  button:active{transform:scale(.98);}
+  @media (prefers-reduced-motion: reduce){*{transition:none !important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">オッズパーク競輪 ／ チケット最大30枚</div>
+    <h1>購入トラッカー</h1>
+    <div class="lede">6月14日(日)・各コース <b>80,000円以上</b> で抽選30回（当選99%）。<br>レースごとに金額を入れると合計が自動でたまります。</div>
+    <div class="note">
+      <span class="i">!</span>
+      <span><b>ワイドは対象外</b>です。ワイドで買った分はこのトラッカーには入れないでください。</span>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <section class="backup">
+    <h2>データの保存について</h2>
+    <p>入力はこの端末のブラウザに自動で残ります（サーバーには送りません）。端末を変えるとき・念のための保険には、下のバックアップを使ってください。</p>
+    <div class="bbtns">
+      <button class="btn primary" id="export">バックアップを保存</button>
+      <button class="btn" id="importBtn">読み込み</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden />
+    </div>
+    <div class="status" id="status">　</div>
+  </section>
+
+  <footer>
+    <div>応募期限：6月15日(月) 0:59 ／ チケット引換：6/19〜6/25（A・B合算可）</div>
+    <button class="reset" id="reset">今日の記録をリセット</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var DAY = "2026-06-14";
+  var THRESHOLD = 80000;
+  var RACES = 12;
+  var STORE_KEY = "oddspark-tracker-" + DAY;
+
+  var COURSES = [
+    { id:"A", label:"Aコース", siki:"mk38877697-1", color:"var(--A)", soft:"var(--A-soft)", venues:[
+      { name:"取手",     type:"モーニング",   grade:"FII"  },
+      { name:"伊東温泉", type:"デイ",         grade:"FI"   },
+      { name:"玉野",     type:"ナイター",     grade:"GIII" },
+      { name:"弥彦",     type:"ミッドナイト", grade:"FII"  }
+    ]},
+    { id:"B", label:"Bコース", siki:"mk38281203-1", color:"var(--B)", soft:"var(--B-soft)", venues:[
+      { name:"小田原", type:"モーニング",   grade:"FII"  },
+      { name:"岐阜",   type:"デイ",         grade:"GIII" },
+      { name:"奈良",   type:"デイ",         grade:"FII"  },
+      { name:"函館",   type:"ナイター",     grade:"FII"  },
+      { name:"武雄",   type:"ミッドナイト", grade:"FII"  }
+    ]}
+  ];
+
+  var GLYPH = { "モーニング":"◐", "デイ":"○", "ナイター":"◓", "ミッドナイト":"●" };
+  var yen = function(n){ return "¥" + Math.round(n).toLocaleString("ja-JP"); };
+
+  // ── state: { 場名: { レース番号: 金額 } } ───────────────────
+  var data = load();
+
+  function emptyData(){
+    var d = {};
+    COURSES.forEach(function(c){ c.venues.forEach(function(v){ d[v.name] = {}; }); });
+    return d;
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if(raw){ return Object.assign(emptyData(), JSON.parse(raw)); }
+    }catch(e){}
+    return emptyData();
+  }
+  function save(){
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify(data));
+      setStatus("自動保存しました（" + nowStr() + "）", false);
+    }catch(e){
+      setStatus("この環境では自動保存できません。バックアップ保存で残してください。", true);
+    }
+  }
+  function nowStr(){
+    var d = new Date();
+    var p = function(x){ return ("0"+x).slice(-2); };
+    return p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function setStatus(msg, warn){
+    var el = document.getElementById("status");
+    el.textContent = msg;
+    el.className = "status" + (warn ? " warn" : "");
+  }
+
+  function venueTotal(name){
+    var o = data[name] || {}, s = 0;
+    for(var k in o){ s += (+o[k] || 0); }
+    return s;
+  }
+  function courseTotal(c){
+    return c.venues.reduce(function(s,v){ return s + venueTotal(v.name); }, 0);
+  }
+
+  // ── render ────────────────────────────────────────────────
+  var app = document.getElementById("app");
+  var openSet = {};
+
+  function render(){
+    app.innerHTML = "";
+    COURSES.forEach(function(c){
+      var total = courseTotal(c);
+      var pct = Math.min(100, total / THRESHOLD * 100);
+      var remain = Math.max(0, THRESHOLD - total);
+      var done = total >= THRESHOLD;
+
+      var card = el("section","course");
+
+      var head = el("div","chead");
+      head.appendChild(el("span","tag", c.id, {background:c.color}));
+      head.appendChild(el("span","cname", c.label));
+      head.appendChild(el("span","ccount", c.venues.length + "場対象"));
+      card.appendChild(head);
+
+      var meter = el("div","meter");
+      var top = el("div","top");
+      top.appendChild(el("span","total", yen(total), {color:c.color}));
+      top.appendChild(el("span","goal", "/ " + yen(THRESHOLD)));
+      meter.appendChild(top);
+      var bar = el("div","bar");
+      var fill = el("i",""); fill.style.width = pct + "%"; fill.style.background = c.color;
+      bar.appendChild(fill); meter.appendChild(bar);
+      var rm = el("div","remain");
+      if(done){ rm.innerHTML = '<span class="done" style="color:var(--ok)">✓ 条件達成</span>'; }
+      else { rm.innerHTML = 'あと <b style="color:'+c.color+'">'+yen(remain)+'</b>'; }
+      meter.appendChild(rm);
+      card.appendChild(meter);
+
+      var venues = el("div","venues");
+      c.venues.forEach(function(v){
+        venues.appendChild(renderVenue(c, v));
+      });
+      card.appendChild(venues);
+
+      var apply = el("a","apply", c.label + "に応募する →");
+      apply.href = "https://sp.oddspark.com/user/my/CamInp.do?sikiId=" + c.siki;
+      apply.target = "_blank"; apply.rel = "noreferrer";
+      apply.style.background = c.color;
+      card.appendChild(apply);
+
+      app.appendChild(card);
+    });
+  }
+
+  function renderVenue(c, v){
+    var wrap = el("div","venue");
+    if(openSet[v.name]) wrap.classList.add("open");
+
+    var vt = venueTotal(v.name);
+    var row = el("button","vrow");
+    row.appendChild(el("span","vglyph", GLYPH[v.type]));
+    row.appendChild(el("span","vname", v.name));
+    row.appendChild(el("span","vgrade", v.grade));
+    row.appendChild(el("span","vtype", v.type));
+    var tot = el("span","vtotal" + (vt>0?" has":""), vt>0 ? yen(vt) : "—");
+    row.appendChild(tot);
+    row.appendChild(el("span","chev", "›"));
+    row.onclick = function(){
+      openSet[v.name] = !openSet[v.name];
+      wrap.classList.toggle("open");
+    };
+    wrap.appendChild(row);
+
+    var grid = el("div","grid");
+    for(var r=1; r<=RACES; r++){
+      (function(rno){
+        var cell = el("div","cell");
+        var lab = el("label","", "R"+rno);
+        var inw = el("div","inwrap");
+        inw.appendChild(el("span","y","¥"));
+        var inp = document.createElement("input");
+        inp.type = "tel"; inp.inputMode = "numeric"; inp.placeholder = "0";
+        inp.value = (data[v.name] && data[v.name][rno]) ? data[v.name][rno] : "";
+        inp.oninput = function(){
+          var n = parseInt(inp.value.replace(/[^0-9]/g,""),10);
+          if(n>0){ data[v.name][rno] = n; }
+          else { delete data[v.name][rno]; }
+          // 合計だけ即時更新（再描画せず軽く）
+          var nt = venueTotal(v.name);
+          tot.textContent = nt>0 ? yen(nt) : "—";
+          tot.className = "vtotal" + (nt>0?" has":"");
+          sumEl.innerHTML = "この場 <b>" + yen(nt) + "</b>";
+          updateCourseMeter(c);
+          debounceSave();
+        };
+        inw.appendChild(inp);
+        cell.appendChild(lab); cell.appendChild(inw);
+        grid.appendChild(cell);
+      })(r);
+    }
+    wrap.appendChild(grid);
+
+    var foot = el("div","vfoot");
+    var sumEl = el("div","sum");
+    sumEl.innerHTML = "この場 <b>" + yen(vt) + "</b>";
+    var clr = el("button","vclear", "この場をクリア");
+    clr.onclick = function(){
+      data[v.name] = {};
+      save(); render();
+      openSet[v.name] = true; // 開いたまま
+      var reopened = document.querySelectorAll(".venue");
+    };
+    foot.appendChild(sumEl); foot.appendChild(clr);
+    wrap.appendChild(foot);
+
+    return wrap;
+  }
+
+  // コースのメーターだけ更新（入力中の軽量更新用）
+  function updateCourseMeter(c){
+    var cards = app.querySelectorAll(".course");
+    var idx = COURSES.indexOf(c);
+    var card = cards[idx];
+    if(!card) return;
+    var total = courseTotal(c);
+    var pct = Math.min(100, total/THRESHOLD*100);
+    var remain = Math.max(0, THRESHOLD-total);
+    var done = total>=THRESHOLD;
+    card.querySelector(".total").textContent = yen(total);
+    card.querySelector(".bar > i").style.width = pct + "%";
+    var rm = card.querySelector(".remain");
+    if(done){ rm.innerHTML = '<span class="done" style="color:var(--ok)">✓ 条件達成</span>'; }
+    else { rm.innerHTML = 'あと <b style="color:'+c.color+'">'+yen(remain)+'</b>'; }
+  }
+
+  // ── helpers ───────────────────────────────────────────────
+  function el(tag, cls, text, styles){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    if(text != null) e.textContent = text;
+    if(styles){ for(var k in styles){ e.style[k] = styles[k]; } }
+    return e;
+  }
+
+  var saveTimer = null;
+  function debounceSave(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 400);
+  }
+
+  // ── backup: export / import ───────────────────────────────
+  document.getElementById("export").onclick = function(){
+    var payload = { app:"oddspark-tracker", day:DAY, savedAt:new Date().toISOString(), data:data };
+    var blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "oddspark_" + DAY + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    setStatus("バックアップを書き出しました", false);
+  };
+  document.getElementById("importBtn").onclick = function(){
+    document.getElementById("importFile").click();
+  };
+  document.getElementById("importFile").onchange = function(e){
+    var f = e.target.files[0]; if(!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var obj = JSON.parse(reader.result);
+        var incoming = obj && obj.data ? obj.data : obj;
+        data = Object.assign(emptyData(), incoming);
+        save(); render();
+        setStatus("バックアップを読み込みました", false);
+      }catch(err){
+        setStatus("読み込めませんでした。ファイル形式を確認してください。", true);
+      }
+    };
+    reader.readAsText(f);
+    e.target.value = "";
+  };
+
+  document.getElementById("reset").onclick = function(){
+    if(!confirm("今日の記録をすべて消去します。よろしいですか？")) return;
+    data = emptyData();
+    openSet = {};
+    save(); render();
+  };
+
+  // ── init ──────────────────────────────────────────────────
+  render();
+  // 初期ステータス
+  try{
+    if(localStorage.getItem(STORE_KEY)) setStatus("前回の記録を読み込みました", false);
+    else setStatus("入力すると自動で保存されます", false);
+  }catch(e){
+    setStatus("この環境では自動保存できません。バックアップ保存で残してください。", true);
+  }
+})();
+</script>
+</body>
+</html>
